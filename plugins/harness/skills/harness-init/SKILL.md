@@ -11,7 +11,7 @@ description: 현재 레포에 개인 작업 하네스를 셋업한다. CLAUDE.md
 | --- | --- | --- |
 | `templates/CLAUDE.md` | `CLAUDE.md` | 덮어쓰지 않는다. 템플릿의 "작업 방식" 중 빠진 줄만 제안하고, 확인받은 뒤 추가 |
 | `templates/진행상황.md` | `docs/진행상황.md` | 그대로 둔다 |
-| `templates/gitignore` | `.gitignore` | 빠진 줄만 끝에 추가 |
+| `templates/gitignore` | `.gitignore` | 빠진 줄만 추가. 단 `!`로 시작하는 예외 줄은 그 예외를 덮는 규칙(예: `.env.*`)보다 뒤에 와야 하므로 순서를 맞추고, `git check-ignore -v`로 확인 |
 | `templates/github/pull_request_template.md` | `.github/pull_request_template.md` | 그대로 둔다 |
 | `templates/github/workflows/claude-review.yml` | `.github/workflows/claude-review.yml` | 차이를 보여주고 확인받은 뒤 교체 |
 | `templates/github/workflows/claude.yml` | `.github/workflows/claude.yml` | 차이를 보여주고 확인받은 뒤 교체 |
