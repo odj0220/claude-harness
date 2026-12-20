@@ -28,9 +28,11 @@ description: 현재 레포에 개인 작업 하네스를 셋업한다. CLAUDE.md
    - 기본 브랜치가 이미 있으면 `/harness:start-pr` 흐름으로 PR을 열어 올린다.
 5. 구독 토큰 시크릿 등록 (Claude는 토큰 값을 직접 다루지 않는다)
    - `gh secret list`로 `CLAUDE_CODE_OAUTH_TOKEN`이 이미 있는지 확인한다. 있으면 건너뛴다.
-   - 없으면 사용자에게 프롬프트에서 아래 두 줄을 차례로 실행하라고 안내한다.
-     - `! claude setup-token` (브라우저 로그인 후 토큰 출력, Claude Pro/Max 구독 필요)
-     - `! gh secret set CLAUDE_CODE_OAUTH_TOKEN` (붙여넣기 입력, 값은 화면과 대화에 남지 않음)
+   - 없으면 사용자에게 아래를 안내한다. `claude setup-token`은 대화형이라 Claude 대화창의 `!`로 실행하면 토큰이 보이지 않는다. 반드시 별도 터미널에서 실행하게 한다.
+     1. 별도 터미널에서 `claude setup-token` 실행 → 브라우저 로그인 → 출력된 `sk-ant-oat01-...` 토큰 복사 (Claude Pro/Max 구독 필요)
+     2. 같은 터미널에서 `gh secret set CLAUDE_CODE_OAUTH_TOKEN` 후 붙여넣기, 또는 GitHub 웹의 Settings → Secrets and variables → Actions → New repository secret
+   - gh 토큰에 Secrets 권한이 없으면(403) 웹에서 등록하게 한다.
+   - 토큰 값을 대화에 붙여넣지 말라고 알린다.
    - 등록 후 `gh secret list`로 다시 확인한다.
 6. 결과 보고: 넣은 파일, 커밋, 시크릿 상태, 다음 단계(`/harness:start-pr <작업 설명>`)를 알려준다.
 

@@ -41,10 +41,10 @@ Claude Code에서:
 ## 새 레포에 적용하기
 
 1. `/harness:harness-init`
-2. 시크릿 등록 (한 번만):
+2. 시크릿 등록 (레포마다 한 번). Claude 대화창의 `!`가 아니라 **별도 터미널**에서:
    ```
-   ! claude setup-token
-   ! gh secret set CLAUDE_CODE_OAUTH_TOKEN
+   claude setup-token                       # 브라우저 로그인 후 sk-ant-oat01-... 토큰 출력
+   gh secret set CLAUDE_CODE_OAUTH_TOKEN    # 토큰 붙여넣기 (또는 GitHub 웹 Settings → Secrets → Actions)
    ```
 3. `/harness:start-pr <작업 설명>`으로 작업 시작
 
