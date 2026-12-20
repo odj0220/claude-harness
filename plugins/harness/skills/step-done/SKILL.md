@@ -22,6 +22,7 @@ argument-hint: [완료한 단계 설명]
    - 계획의 모든 단계가 끝났으면 사용자에게 확인받고 `gh pr ready`로 draft를 해제한다.
    - PR이 없으면 `/harness:start-pr`을 먼저 하자고 제안한다.
 6. 리뷰 확인
-   - 이전 push에 대한 Claude 리뷰 코멘트가 있으면 읽고 (`gh pr view --comments`, `gh api repos/{owner}/{repo}/pulls/<번호>/comments`), 반영할 것과 반영하지 않을 것(이유 포함)을 정리해 사용자에게 보여준다.
+   - 이전 push에 대한 리뷰 코멘트 중 답하지 않은 것이 있으면 `/harness:review-fix` 흐름으로 정리해 사용자에게 보여준다.
+   - CI 결과도 확인한다: `gh pr checks`. 실패하면 원인을 보고 고친다.
    - 방금 push한 커밋의 리뷰는 몇 분 걸린다. 기다리지 말고 다음 단계로 넘어가되, 다음 step-done에서 확인한다.
 7. PR은 머지하지 않는다. 머지는 사용자가 한다.

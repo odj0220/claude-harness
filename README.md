@@ -6,6 +6,8 @@ Claude Code에서 쓰는 개인 작업 하네스 플러그인.
 - **Claude 자동 리뷰**: PR이 열리거나 push될 때 GitHub Actions에서 Claude Code가 한국어로 리뷰한다 (구독 토큰 사용)
 - **@claude 호출**: PR·이슈 코멘트에 `@claude`를 적으면 Claude가 답하거나 수정한다
 - **진행상황 기록**: 단계마다 `docs/진행상황.md`를 갱신하고, 새 세션을 열면 자동으로 읽어온다
+- **CI**: Node 프로젝트면 lint·타입체크·테스트·빌드 워크플로를 넣는다
+- **main 보호**: 기본 브랜치에 직접 커밋·push하지 않게 막는다
 - **비밀값 커밋 차단**: `.env`, 키 파일, API 키 패턴이 커밋에 들어가면 막는다
 
 ## 설치
@@ -32,11 +34,13 @@ Claude Code에서:
 
 | 종류 | 이름 | 하는 일 |
 | --- | --- | --- |
-| 스킬 | `/harness:harness-init` | CLAUDE.md 틀, 진행상황, .gitignore, PR 템플릿, 리뷰 워크플로 설치 + 시크릿 등록 안내 |
+| 스킬 | `/harness:harness-init` | CLAUDE.md 틀, 진행상황, .gitignore, PR 템플릿, 리뷰·CI 워크플로 설치 + 시크릿 등록 안내 |
 | 스킬 | `/harness:start-pr <작업>` | 브랜치 → 빈 시작 커밋 → draft PR |
 | 스킬 | `/harness:step-done` | 검사 → 진행상황 갱신 → 커밋 → push → PR 체크리스트 갱신 → 리뷰 확인 |
+| 스킬 | `/harness:review-fix` | PR 리뷰 코멘트 정리 → 확인 → 반영 → 답글 |
 | 훅 | SessionStart | 현재 브랜치와 `docs/진행상황.md`를 컨텍스트에 넣음 |
 | 훅 | PreToolUse(Bash) | `git commit` 전에 비밀값 검사, 발견하면 차단 |
+| 훅 | PreToolUse(Bash) | 하네스 레포에서 기본 브랜치 직접 커밋·push 차단 (`HARNESS_ALLOW_MAIN=1`로 우회) |
 
 ## 새 레포에 적용하기
 

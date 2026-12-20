@@ -15,6 +15,7 @@ description: 현재 레포에 개인 작업 하네스를 셋업한다. CLAUDE.md
 | `templates/github/pull_request_template.md` | `.github/pull_request_template.md` | 그대로 둔다 |
 | `templates/github/workflows/claude-review.yml` | `.github/workflows/claude-review.yml` | 차이를 보여주고 확인받은 뒤 교체 |
 | `templates/github/workflows/claude.yml` | `.github/workflows/claude.yml` | 차이를 보여주고 확인받은 뒤 교체 |
+| `templates/github/workflows/ci.yml` | `.github/workflows/ci.yml` | Node 프로젝트일 때만. 패키지 매니저(npm/pnpm/yarn), Node 버전, 실제 있는 스크립트(lint, typecheck, test, build)에 맞춰 고친다. 없는 스크립트 단계는 지운다 |
 
 ## 순서
 
@@ -39,5 +40,6 @@ description: 현재 레포에 개인 작업 하네스를 셋업한다. CLAUDE.md
 ## 참고
 
 - 리뷰 워크플로는 PR이 열리거나 push될 때 돈다. 같은 PR에서 새 push가 오면 이전 리뷰는 취소된다. 변경 파일이 없는 PR(빈 시작 커밋)은 건너뛴다.
+- `main` 직접 커밋·push는 훅이 막는다 (이 레포에 `claude-review.yml`이 있을 때만). 원격에 기본 브랜치가 아직 없는 첫 push는 허용한다.
 - `@claude` 워크플로는 레포 소유자(OWNER)의 코멘트에만 반응한다.
 - 워크플로 파일은 기본 브랜치에 있는 것과 PR의 것이 같아야 action이 실행된다. 워크플로를 처음 넣는 PR에서는 리뷰가 실패할 수 있으니, 가능하면 기본 브랜치에 먼저 넣는다.
