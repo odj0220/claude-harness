@@ -1,0 +1,41 @@
+---
+name: harness-init
+description: 현재 레포에 개인 작업 하네스를 셋업한다. CLAUDE.md 틀, docs/진행상황.md, .gitignore, PR 템플릿, Claude PR 자동 리뷰(GitHub Actions)와 @claude 호출 워크플로를 넣고 구독 토큰 시크릿 등록을 안내한다. "하네스 셋업", "harness init", "새 레포 셋업", "PR 리뷰 워크플로 넣어줘" 같은 요청에 사용.
+---
+
+# harness-init
+
+현재 레포에 아래 파일을 넣는다. 템플릿은 이 스킬 폴더의 `templates/`에 있다.
+
+| 템플릿 | 넣을 위치 | 이미 있으면 |
+| --- | --- | --- |
+| `templates/CLAUDE.md` | `CLAUDE.md` | 덮어쓰지 않는다. 템플릿의 "작업 방식" 중 빠진 줄만 제안하고, 확인받은 뒤 추가 |
+| `templates/진행상황.md` | `docs/진행상황.md` | 그대로 둔다 |
+| `templates/gitignore` | `.gitignore` | 빠진 줄만 끝에 추가 |
+| `templates/github/pull_request_template.md` | `.github/pull_request_template.md` | 그대로 둔다 |
+| `templates/github/workflows/claude-review.yml` | `.github/workflows/claude-review.yml` | 차이를 보여주고 확인받은 뒤 교체 |
+| `templates/github/workflows/claude.yml` | `.github/workflows/claude.yml` | 차이를 보여주고 확인받은 뒤 교체 |
+
+## 순서
+
+1. 상태 확인
+   - git 레포인지, `origin` 원격이 GitHub인지 (`git remote -v`), `gh auth status`가 되는지 확인한다.
+   - git 레포가 아니면 사용자에게 원격 주소를 물어 `git init -b main` 후 연결한다.
+2. CLAUDE.md가 없으면 프로젝트 이름, 한두 줄 소개, 고유 규칙을 사용자에게 묻거나 레포 내용(README, docs/)에서 채운다. `{{...}}` 자리표시자가 남지 않게 한다.
+3. 위 표대로 파일을 넣는다.
+4. 커밋한다: `chore: 작업 하네스 셋업 (CLAUDE.md, 진행상황, Claude PR 리뷰)`
+   - 기본 브랜치가 원격에 아직 없으면(빈 레포) main에 커밋하고 사용자 확인 후 `git push -u origin main`.
+   - 기본 브랜치가 이미 있으면 `/harness:start-pr` 흐름으로 PR을 열어 올린다.
+5. 구독 토큰 시크릿 등록 (Claude는 토큰 값을 직접 다루지 않는다)
+   - `gh secret list`로 `CLAUDE_CODE_OAUTH_TOKEN`이 이미 있는지 확인한다. 있으면 건너뛴다.
+   - 없으면 사용자에게 프롬프트에서 아래 두 줄을 차례로 실행하라고 안내한다.
+     - `! claude setup-token` (브라우저 로그인 후 토큰 출력, Claude Pro/Max 구독 필요)
+     - `! gh secret set CLAUDE_CODE_OAUTH_TOKEN` (붙여넣기 입력, 값은 화면과 대화에 남지 않음)
+   - 등록 후 `gh secret list`로 다시 확인한다.
+6. 결과 보고: 넣은 파일, 커밋, 시크릿 상태, 다음 단계(`/harness:start-pr <작업 설명>`)를 알려준다.
+
+## 참고
+
+- 리뷰 워크플로는 PR이 열리거나 push될 때 돈다. 같은 PR에서 새 push가 오면 이전 리뷰는 취소된다. 변경 파일이 없는 PR(빈 시작 커밋)은 건너뛴다.
+- `@claude` 워크플로는 레포 소유자(OWNER)의 코멘트에만 반응한다.
+- 워크플로 파일은 기본 브랜치에 있는 것과 PR의 것이 같아야 action이 실행된다. 워크플로를 처음 넣는 PR에서는 리뷰가 실패할 수 있으니, 가능하면 기본 브랜치에 먼저 넣는다.

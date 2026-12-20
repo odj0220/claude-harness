@@ -1,0 +1,14 @@
+{
+  "name": "claude-harness",
+  "owner": { "name": "odj0220" },
+  "metadata": {
+    "description": "PR 먼저 열기, Claude 자동 리뷰, 진행상황 기록을 담은 개인 작업 하네스"
+  },
+  "plugins": [
+    {
+      "name": "harness",
+      "source": "./plugins/harness",
+      "description": "새 레포 셋업(CLAUDE.md, 진행상황, Claude PR 리뷰 워크플로), PR 먼저 열기, 단계 완료 처리, 비밀값 커밋 차단"
+    }
+  ]
+}

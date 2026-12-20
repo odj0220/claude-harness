@@ -1,0 +1,54 @@
+# claude-harness
+
+Claude Code에서 쓰는 개인 작업 하네스 플러그인.
+
+- **PR 먼저 열기**: 구현 전에 브랜치와 draft PR(계획 체크리스트)을 만든다
+- **Claude 자동 리뷰**: PR이 열리거나 push될 때 GitHub Actions에서 Claude Code가 한국어로 리뷰한다 (구독 토큰 사용)
+- **@claude 호출**: PR·이슈 코멘트에 `@claude`를 적으면 Claude가 답하거나 수정한다
+- **진행상황 기록**: 단계마다 `docs/진행상황.md`를 갱신하고, 새 세션을 열면 자동으로 읽어온다
+- **비밀값 커밋 차단**: `.env`, 키 파일, API 키 패턴이 커밋에 들어가면 막는다
+
+## 설치
+
+Claude Code에서:
+
+```
+/plugin marketplace add odj0220/claude-harness
+/plugin install harness@claude-harness
+```
+
+프로젝트 레포의 `.claude/settings.json`에 아래를 넣으면 그 레포를 여는 사람에게 설치를 권한다.
+
+```json
+{
+  "extraKnownMarketplaces": {
+    "claude-harness": { "source": { "source": "github", "repo": "odj0220/claude-harness" } }
+  },
+  "enabledPlugins": { "harness@claude-harness": true }
+}
+```
+
+## 구성
+
+| 종류 | 이름 | 하는 일 |
+| --- | --- | --- |
+| 스킬 | `/harness:harness-init` | CLAUDE.md 틀, 진행상황, .gitignore, PR 템플릿, 리뷰 워크플로 설치 + 시크릿 등록 안내 |
+| 스킬 | `/harness:start-pr <작업>` | 브랜치 → 빈 시작 커밋 → draft PR |
+| 스킬 | `/harness:step-done` | 검사 → 진행상황 갱신 → 커밋 → push → PR 체크리스트 갱신 → 리뷰 확인 |
+| 훅 | SessionStart | 현재 브랜치와 `docs/진행상황.md`를 컨텍스트에 넣음 |
+| 훅 | PreToolUse(Bash) | `git commit` 전에 비밀값 검사, 발견하면 차단 |
+
+## 새 레포에 적용하기
+
+1. `/harness:harness-init`
+2. 시크릿 등록 (한 번만):
+   ```
+   ! claude setup-token
+   ! gh secret set CLAUDE_CODE_OAUTH_TOKEN
+   ```
+3. `/harness:start-pr <작업 설명>`으로 작업 시작
+
+## 업데이트
+
+이 레포를 고친 뒤 `plugins/harness/.claude-plugin/plugin.json`의 `version`을 올리고 push한다.
+설치한 곳에서는 `/plugin update harness@claude-harness` (또는 자동 업데이트).
