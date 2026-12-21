@@ -22,8 +22,17 @@ default=$(git symbolic-ref -q --short refs/remotes/origin/HEAD 2>/dev/null | sed
 
 targets_default=0
 [ "$branch" = "$default" ] && targets_default=1
-# 다른 브랜치에서 "git push origin main" / "HEAD:main" 처럼 기본 브랜치로 미는 경우
-case "$cmd" in *"git push"*" $default"|*"git push"*" $default "*|*"git push"*":$default"*) targets_default=1 ;; esac
+# 다른 브랜치에서 기본 브랜치로 미는 경우 (예: push origin <기본>, HEAD:<기본>).
+# git push 명령 조각(다음 &&, ||, ;, |, 줄바꿈 전까지)의 인자만 본다.
+# 같은 명령줄의 "gh pr create --base <기본>" 같은 다른 명령은 무시한다.
+push_parts=$(printf '%s\n' "$cmd" | sed -E 's/(&&|\|\||;|\|)/\n/g' | grep -E 'git( -C [^ ]+)? push' || true)
+if [ -n "$push_parts" ]; then
+  while IFS= read -r part; do
+    for tok in $part; do
+      case "$tok" in "$default"|*":$default"|"refs/heads/$default"|*":refs/heads/$default") targets_default=1 ;; esac
+    done
+  done <<< "$push_parts"
+fi
 [ $targets_default -eq 1 ] || exit 0
 
 # 원격에 기본 브랜치가 아직 없으면(빈 레포 첫 push) 허용
