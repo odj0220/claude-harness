@@ -14,6 +14,7 @@
 - 작업을 시작할 때 `/harness:start-pr`로 브랜치와 draft PR을 먼저 만든다. PR 본문에 계획 체크리스트를 적는다.
 - 한 번에 한 단계씩 만들고, 단계가 끝나면 `/harness:step-done`으로 진행상황 갱신, 커밋, push, PR 체크리스트 갱신을 한다.
 - push하면 GitHub Actions에서 CI와 Claude 리뷰가 돈다. 다음 단계 전에 `/harness:review-fix`로 리뷰 코멘트를 정리하고 반영한다.
+- GitHub Actions 사용량을 아낀다: 검사는 로컬에서 먼저 끝내고 push는 모아서 한다. 문서만 바뀐 PR은 CI가 돌지 않으므로 Claude 리뷰만 확인한다.
 - PR 머지는 사용자가 한다. Claude는 머지하지 않는다.
 - 작업이 끝날 때마다 `docs/진행상황.md`를 갱신한다: 완료한 것, 진행 중인 것, 다음 할 일, 막힌 점.
 - 사용자에게 보이는 문구와 커밋 메시지, PR 본문은 한국어로 쓴다.

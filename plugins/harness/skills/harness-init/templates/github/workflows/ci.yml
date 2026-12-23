@@ -1,9 +1,13 @@
 name: CI
 
+# 문서만 바뀌면 돌리지 않는다 (Actions 사용량). Claude 리뷰는 문서 PR에도 돈다.
+# 빌드·테스트가 읽는 문서가 있으면(예: MDX 콘텐츠) 그 경로는 빼고 적는다.
 on:
   pull_request:
+    paths-ignore: ["docs/**", "**/*.md"]
   push:
     branches: [main]
+    paths-ignore: ["docs/**", "**/*.md"]
 
 concurrency:
   group: ci-${{ github.ref }}
