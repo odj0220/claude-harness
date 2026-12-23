@@ -35,10 +35,15 @@ description: 현재 레포에 개인 작업 하네스를 셋업한다. CLAUDE.md
    - gh 토큰에 Secrets 권한이 없으면(403) 웹에서 등록하게 한다.
    - 토큰 값을 대화에 붙여넣지 말라고 알린다.
    - 등록 후 `gh secret list`로 다시 확인한다.
-6. 결과 보고: 넣은 파일, 커밋, 시크릿 상태, 다음 단계(`/harness:start-pr <작업 설명>`)를 알려준다.
+6. Actions 사용량 확인 (비공개 레포만. 공개 레포의 표준 러너는 무료)
+   - 요금제마다 매달 무료 사용량이 있고, 작업마다 분 단위로 올림해 쌓인다. 현재 값은 https://docs.github.com/en/billing/concepts/product-billing/github-actions 에서 확인해 알려준다.
+   - 다 쓰면 CI·리뷰·배포·예약 작업이 모두 시작되지 않는다. 계속 쓰려면 결제 수단과 Actions 예산이 필요하다고 안내하고, 금액은 사용자가 정하게 한다 (GitHub Settings → Billing → Budgets).
+   - PR 미리보기 배포를 붙일 때는 push마다 돌리지 말고 라벨(예: `preview`)이 있는 PR에서만 돌게 한다. 라벨을 떼거나 PR을 닫으면 정리한다.
+7. 결과 보고: 넣은 파일, 커밋, 시크릿 상태, 다음 단계(`/harness:start-pr <작업 설명>`)를 알려준다.
 
 ## 참고
 
+- CI는 `paths-ignore`로 문서만 바뀐 PR을 건너뛴다. 브랜치 보호에서 이 CI를 필수 검사로 걸면 문서 PR이 계속 대기 상태로 남으니, 그때는 `paths-ignore` 대신 작업 안에서 건너뛴다.
 - 리뷰 워크플로는 PR이 열리거나 push될 때 돈다. 같은 PR에서 새 push가 오면 이전 리뷰는 취소된다. 변경 파일이 없는 PR(빈 시작 커밋)은 건너뛴다.
 - `main` 직접 커밋·push는 훅이 막는다 (이 레포에 `claude-review.yml`이 있을 때만). 원격에 기본 브랜치가 아직 없는 첫 push는 허용한다.
 - `@claude` 워크플로는 레포 소유자(OWNER)의 코멘트에만 반응한다.
