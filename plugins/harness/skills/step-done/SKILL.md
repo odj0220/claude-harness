@@ -1,6 +1,6 @@
 ---
 name: step-done
-description: 작업 한 단계를 끝냈을 때 진행상황 갱신, 커밋, push, PR 체크리스트 갱신, 리뷰 확인을 한 번에 한다. 단계 구현을 마친 직후, 또는 "단계 완료", "커밋하고 올려", "step done" 요청에 사용.
+description: 작업 한 단계를 끝냈을 때 진행상황 갱신, 커밋, push, PR 체크리스트 갱신, 리뷰 확인을 한 번에 하고, 머지된 브랜치를 로컬과 리모트에서 정리한다. 단계 구현을 마친 직후, 또는 "단계 완료", "커밋하고 올려", "step done" 요청, PR이 머지된 뒤 "브랜치 정리" 요청에 사용.
 argument-hint: [완료한 단계 설명]
 ---
 
@@ -29,4 +29,17 @@ argument-hint: [완료한 단계 설명]
    - 문서만 바뀐 PR은 CI가 없다. Claude 리뷰만 확인한다.
    - 모든 작업이 몇 초 만에 실패하면 코드 문제가 아니라 결제·한도 문제일 수 있다. `gh run view <id>`의 ANNOTATIONS를 보고, 맞으면 사용자에게 알린다 (결제나 예산은 직접 바꾸지 않는다).
    - 방금 push한 커밋의 리뷰는 몇 분 걸린다. 기다리지 말고 다음 단계로 넘어가되, 다음 step-done에서 확인한다.
-7. PR은 머지하지 않는다. 머지는 사용자가 한다.
+7. PR은 머지하지 않는다. 머지는 사용자가 한다. 프로젝트 `CLAUDE.md`가 Claude의 머지를 허용하면 그 기준을 따른다.
+8. PR이 머지됐으면 아래 "머지 뒤 브랜치 정리"를 한다. 아직이면 머지된 뒤에 한다(다음 `/harness:start-pr`이 다시 확인한다).
+
+## 머지 뒤 브랜치 정리
+
+작업이 끝나고 PR이 머지된 브랜치는 로컬과 리모트에서 모두 지운다. 따로 확인받지 않아도 된다. 지운 것과 남긴 것은 보고한다.
+
+1. 커밋하지 않은 변경이 있으면 멈추고 사용자에게 묻는다. 없으면 최신으로 받는다: `git fetch origin --prune && git switch <기본> && git pull --ff-only`
+2. 이번에 작업한 브랜치마다 확인한다: `gh pr list --head <브랜치> --state all --json number,state,headRefOid`
+   - 가장 최근 PR이 `MERGED`이고, 로컬과 리모트의 마지막 커밋이 `headRefOid`와 같거나 이미 기본 브랜치에 들어 있을 때만 지운다.
+   - **지우지 않는다:** 기본 브랜치, PR이 없거나 열려 있는 브랜치, 머지하지 않고 닫은 PR, 머지 뒤에 새 커밋이 생긴 브랜치, 다른 열린 PR의 base인 브랜치(`gh pr list --base <브랜치>`), 다른 worktree에서 쓰는 브랜치, 다른 사람이나 다른 작업의 브랜치. 애매하면 남기고 알린다.
+3. 로컬: `git branch -d <브랜치>`. squash 머지면 `-d`가 거부하므로, 마지막 커밋이 `headRefOid`와 같은지 다시 보고 `git branch -D <브랜치>`로 지운다.
+4. 리모트: 남아 있으면(`git ls-remote --heads origin <브랜치>`) `gh api -X DELETE repos/{owner}/{repo}/git/refs/heads/<브랜치>`. 기본 브랜치에서 `git push`를 쓰면 main 보호 훅이 막으므로 이 명령을 쓴다.
+5. `git fetch origin --prune` 뒤에 `git branch -a`로 남은 것을 확인한다.

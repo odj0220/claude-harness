@@ -8,6 +8,7 @@ Claude Code에서 쓰는 개인 작업 하네스 플러그인.
 - **진행상황 기록**: 단계마다 `docs/진행상황.md`를 갱신하고, 새 세션을 열면 자동으로 읽어온다
 - **CI**: Node 프로젝트면 lint·타입체크·테스트·빌드 워크플로를 넣는다 (문서만 바뀌면 건너뜀)
 - **Actions 사용량 아끼기**: 로컬에서 먼저 검사하고 push는 모아서, 무료 한도와 예산 안내
+- **브랜치 정리**: PR이 머지되면 그 브랜치를 로컬과 리모트에서 모두 지운다 (머지되지 않은 것은 남김)
 - **main 보호**: 기본 브랜치에 직접 커밋·push하지 않게 막는다
 - **비밀값 커밋 차단**: `.env`, 키 파일, API 키 패턴이 커밋에 들어가면 막는다
 
@@ -37,7 +38,7 @@ Claude Code에서:
 | --- | --- | --- |
 | 스킬 | `/harness:harness-init` | CLAUDE.md 틀, 진행상황, .gitignore, PR 템플릿, 리뷰·CI 워크플로 설치 + 시크릿 등록 안내 |
 | 스킬 | `/harness:start-pr <작업>` | 브랜치 → 빈 시작 커밋 → draft PR |
-| 스킬 | `/harness:step-done` | 검사 → 진행상황 갱신 → 커밋 → push → PR 체크리스트 갱신 → 리뷰 확인 |
+| 스킬 | `/harness:step-done` | 검사 → 진행상황 갱신 → 커밋 → push → PR 체크리스트 갱신 → 리뷰 확인, 머지된 뒤 브랜치 정리 |
 | 스킬 | `/harness:review-fix` | PR 리뷰 코멘트 정리 → 확인 → 반영 → 답글 |
 | 훅 | SessionStart | 현재 브랜치와 `docs/진행상황.md`를 컨텍스트에 넣음 |
 | 훅 | PreToolUse(Bash) | `git commit` 전에 비밀값 검사, 발견하면 차단 |
