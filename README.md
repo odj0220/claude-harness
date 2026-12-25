@@ -42,7 +42,7 @@ Claude Code에서:
 | 스킬 | `/harness:review-fix` | PR 리뷰 코멘트 정리 → 확인 → 반영 → 답글 |
 | 훅 | SessionStart | 현재 브랜치와 `docs/진행상황.md`를 컨텍스트에 넣음 |
 | 훅 | PreToolUse(Bash) | `git commit` 전에 비밀값 검사, 발견하면 차단 |
-| 훅 | PreToolUse(Bash) | 하네스 레포에서 기본 브랜치 직접 커밋·push 차단 (`HARNESS_ALLOW_MAIN=1`로 우회) |
+| 훅 | PreToolUse(Bash) | 하네스 레포에서 기본 브랜치 직접 커밋·push 차단. `cd`, `git -C`, `git switch`를 따라가 실제로 커밋하는 레포의 브랜치를 본다. 고치면 `bash tests/guard-main.sh`로 확인 (`HARNESS_ALLOW_MAIN=1`로 우회) |
 
 ## 새 레포에 적용하기
 
