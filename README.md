@@ -40,7 +40,7 @@ Claude Code에서:
 | 스킬 | `/harness:start-pr <작업>` | 브랜치 → 빈 시작 커밋 → draft PR |
 | 스킬 | `/harness:step-done` | 검사 → 진행상황 갱신 → 커밋 → push → PR 체크리스트 갱신 → 리뷰 확인, 머지된 뒤 브랜치 정리 |
 | 스킬 | `/harness:review-fix` | PR 리뷰 코멘트 정리 → 확인 → 반영 → 답글 |
-| 훅 | SessionStart | 현재 브랜치와 `docs/진행상황.md`를 컨텍스트에 넣음 |
+| 훅 | SessionStart | 현재 브랜치, 머지됐을 수 있는 브랜치, `docs/진행상황.md`를 컨텍스트에 넣음 |
 | 훅 | PreToolUse(Bash) | `git commit` 전에 비밀값 검사, 발견하면 차단 |
 | 훅 | PreToolUse(Bash) | 하네스 레포에서 기본 브랜치 직접 커밋·push 차단 (`HARNESS_ALLOW_MAIN=1`로 우회) |
 
